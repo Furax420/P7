@@ -17,8 +17,7 @@ beforeAll(async () => {
   const databaseUrl = `file:./${basename(databaseDirectory)}/contacts.db`;
   vi.stubEnv('DATABASE_URL', databaseUrl);
   execFileSync(process.execPath, [require.resolve('prisma/build/index.js'), 'migrate', 'deploy'], {
-    // Prisma 5's Windows schema engine can fail to start without a Rust log filter.
-    env: { ...process.env, DATABASE_URL: databaseUrl, RUST_LOG: process.env.RUST_LOG || 'info' },
+    env: { ...process.env, DATABASE_URL: databaseUrl },
     stdio: 'inherit',
   });
 
