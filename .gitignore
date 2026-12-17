@@ -16,6 +16,7 @@ build/
 */build/
 
 # Database
+/server/prisma/.test-database-*/
 *.db
 *.db-journal
 prisma/migrations/

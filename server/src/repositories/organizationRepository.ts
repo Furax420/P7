@@ -1,7 +1,6 @@
-import { PrismaClient, Organization } from '@prisma/client';
+import { Organization } from '@prisma/client';
 import { CreateOrganizationInput, UpdateOrganizationInput } from '../models/organizationModel';
-
-const prisma = new PrismaClient();
+import { prisma } from '../prisma';
 
 export const organizationRepository = {
   async findAll(): Promise<Organization[]> {

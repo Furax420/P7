@@ -101,6 +101,30 @@ The application will be available at `http://localhost:4200`
 - `npm test` - Run tests
 - `npm run lint` - Lint code
 
+## Continuous integration
+
+The [CI workflow](.github/workflows/ci.yml) runs on pushes, pull requests to `main`, and every Monday at 04:17 UTC. It can also be started manually in the **Actions** tab. Both jobs use Node.js 22.
+
+| Commands | Where they run | What they check |
+|---|---|---|
+| `npm ci` | `client/` and `server/` | Install the exact dependencies from each lockfile. |
+| `npm run prisma:generate` | `server/` | Generate the Prisma client before TypeScript compilation and integration tests. |
+| `npm run lint` and `npm run typecheck` | Lint in both projects, type check in `client/` | Check code rules and frontend TypeScript types. The server build checks backend types. |
+| `npm run test:coverage -- --run` | Both projects | Test the React contact form and run the Express API against a temporary SQLite database initialized from the committed migrations. |
+| `npm run build` | Both projects | Produce the static Vite build and the compiled Express server. |
+| `npm audit --audit-level=high` | Both projects, on the weekly run | Report dependency findings for review. |
+
+CI attaches the JUnit results and the HTML and LCOV coverage in `reports-client` and `reports-server`. The same commands can run from the project directories locally.
+
+### SonarQube Cloud setup
+
+1. Connect the GitHub account or organization to SonarQube Cloud and import **Furax420/P7** as a single project. If GitHub asks which repositories to grant the SonarQube Cloud app, select **P7**. A private GitHub repository needs a SonarQube Cloud plan that supports private analysis.
+2. In SonarQube Cloud, choose a new-code definition for the project and use the Sonar Way quality gate. Use CI-based analysis. If the project has Automatic Analysis enabled, turn it off in **Administration → Analysis Method**.
+3. In the GitHub repository under **Settings → Secrets and variables → Actions**, add the organization key as a repository variable named `SONAR_ORGANIZATION` and the project key as a repository variable named `SONAR_PROJECT_KEY`. Generate a SonarQube Cloud token with permission to analyze the project and save it as a repository secret named `SONAR_TOKEN`.
+4. On GitHub, open **Actions → CI → Run workflow** and choose `main`. Open **SonarQube Cloud Quality Gate** to check the analysis and use its report link to review the two coverage reports as part of the project analysis. The initial analysis can display **Not computed**. Check the new-code definition and run a subsequent analysis to verify the gate.
+
+The analysis runs after both verification jobs succeed, on `main` and on same-repository pull requests targeting `main`. Pull requests from forks and Dependabot run the project checks without the SonarQube secret. If SonarQube settings are missing on `main`, the analysis job fails with the names of the missing settings to configure. The [scanner configuration](sonar-project.properties) covers both packages, including the two LCOV reports.
+
 ## Project Structure
 
 ```
