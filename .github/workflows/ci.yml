@@ -28,3 +28,22 @@ jobs:
         run: |
           node --version
           npm --version
+            - name: Installer les dépendances du backend
+        working-directory: server
+        run: npm ci
+
+      - name: Générer le client Prisma
+        working-directory: server
+        run: npm run prisma:generate
+
+      - name: Vérifier le code du backend
+        working-directory: server
+        run: npm run lint
+
+      - name: Lancer les tests du backend
+        working-directory: server
+        run: npm test -- --run
+
+      - name: Compiler le backend
+        working-directory: server
+        run: npm run build
