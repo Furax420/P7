@@ -47,3 +47,38 @@ jobs:
       - name: Compiler le backend
         working-directory: server
         run: npm run build
+
+  frontend:
+    name: Vérifier le front
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Installer Node.js 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Installer les dépendances du front
+        working-directory: client
+        run: npm ci
+
+      - name: Vérifier le code du front
+        working-directory: client
+        run: npm run lint
+
+      - name: Vérifier les types du front
+        working-directory: client
+        run: npm run typecheck
+
+      - name: Lancer les tests du front
+        working-directory: client
+        run: npm test -- --run
+
+      - name: Construire le front
+        working-directory: client
+        run: npm run build
