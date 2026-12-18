@@ -40,9 +40,16 @@ jobs:
         working-directory: server
         run: npm run lint
 
-      - name: Lancer les tests du backend
+      - name: Tester le backend avec la couverture
         working-directory: server
-        run: npm test -- --run
+        run: npm run test:coverage -- --run
+
+      - name: Joindre le rapport LCOV du backend
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lcov-server
+          path: server/coverage/lcov.info
+          if-no-files-found: error
 
       - name: Compiler le backend
         working-directory: server
@@ -75,9 +82,16 @@ jobs:
         working-directory: client
         run: npm run typecheck
 
-      - name: Lancer les tests du front
+      - name: Tester le front avec la couverture
         working-directory: client
-        run: npm test -- --run
+        run: npm run test:coverage -- --run
+
+      - name: Joindre le rapport LCOV du front
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lcov-client
+          path: client/coverage/lcov.info
+          if-no-files-found: error
 
       - name: Construire le front
         working-directory: client
