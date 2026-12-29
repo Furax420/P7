@@ -1,0 +1,19 @@
+filebeat.autodiscover:
+  providers:
+    - type: docker
+      templates:
+        - condition:
+            equals:
+              docker.container.labels.orion_collect: "true"
+          config:
+            - type: filestream
+              id: orion-${data.docker.container.id}
+              parsers:
+                - container:
+                    format: docker
+                    stream: stdout
+              paths:
+                - /var/lib/docker/containers/${data.docker.container.id}/*-json.log
+
+output.logstash:
+  hosts: ["logstash:5044"]
