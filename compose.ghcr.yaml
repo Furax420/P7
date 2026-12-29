@@ -1,0 +1,8 @@
+services:
+  backend:
+    build: !reset null
+    image: "ghcr.io/furax420/p7-backend:${P7_IMAGE_TAG:?Renseigne P7_IMAGE_TAG}"
+
+  frontend:
+    build: !reset null
+    image: "ghcr.io/furax420/p7-frontend:${P7_IMAGE_TAG:?Renseigne P7_IMAGE_TAG}"
