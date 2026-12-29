@@ -207,3 +207,42 @@ jobs:
       - name: Arrêter les services de test
         if: ${{ always() }}
         run: docker compose down --volumes
+
+  publish:
+    name: Publier les images sur GHCR
+    needs: [compose, sonarqube]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      packages: write
+
+    steps:
+      - name: Récupérer les images testées
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: p7-images
+          path: ${{ runner.temp }}
+
+      - name: Charger les images dans Docker
+        run: docker image load --input "$RUNNER_TEMP/p7-images.tar.gz"
+
+      - name: Se connecter à GHCR
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" |
+            docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Donner un tag aux images et les publier
+        shell: bash
+        run: |
+          backend="ghcr.io/furax420/p7-backend:$GITHUB_SHA"
+          frontend="ghcr.io/furax420/p7-frontend:$GITHUB_SHA"
+
+          docker image tag p7-backend:local "$backend"
+          docker image tag p7-frontend:local "$frontend"
+
+          docker image push "$backend"
+          docker image push "$frontend"
