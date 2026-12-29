@@ -4,6 +4,10 @@ services:
     image: p7-backend:local
     ports:
       - "127.0.0.1:8080:8080"
+    labels:
+      orion_collect: "true"
+    logging:
+      driver: json-file
     environment:
       DATABASE_URL: "file:/data/orion.db"
     volumes:
@@ -19,6 +23,10 @@ services:
     image: p7-frontend:local
     ports:
       - "127.0.0.1:4200:80"
+    labels:
+      orion_collect: "true"
+    logging:
+      driver: json-file
     depends_on:
       - backend
 
