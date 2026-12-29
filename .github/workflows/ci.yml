@@ -244,5 +244,5 @@ jobs:
           docker image tag p7-backend:local "$backend"
           docker image tag p7-frontend:local "$frontend"
 
-          docker image push "$backend"
-          docker image push "$frontend"
+          docker image push --platform linux/amd64 "$backend"
+          docker image push --platform linux/amd64 "$frontend"
